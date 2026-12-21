@@ -41,3 +41,6 @@ CREATE TABLE IF NOT EXISTS commentary (
 );
 CREATE INDEX IF NOT EXISTS jobs ON commentary(lease) WHERE status='pending';
 CREATE TABLE IF NOT EXISTS events (version bigint PRIMARY KEY, payload jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS summaries (
+ seq int PRIMARY KEY, round int, team text, facts jsonb NOT NULL, status text DEFAULT 'pending', lease timestamptz DEFAULT now()
+);
