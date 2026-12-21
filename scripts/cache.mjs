@@ -3,13 +3,15 @@ import { createHash } from 'node:crypto'
 const files = [
   '/',
   '/ball.webp',
+  '/wicket.webp',
+  '/highlights.webp',
   '/stadium.webp',
   '/mark.svg',
   '/192.png',
   '/512.png',
   '/manifest.webmanifest',
   ...readdirSync('dist/assets')
-    .filter((n) => !n.startsWith('scene-') && !n.endsWith('.woff'))
+    .filter((n) => !/^(scene|three\.module|ground)-/.test(n) && !n.endsWith('.woff'))
     .map((n) => '/assets/' + n),
 ]
 const hash = createHash('sha256')

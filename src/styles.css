@@ -251,7 +251,7 @@ a.btn.primary:hover {
   background:
     linear-gradient(0deg, #070b12 0%, #070b12a6 10%, transparent 32%),
     linear-gradient(90deg, #050a13 0%, #050a13eb 16%, #050a13b8 38%, #060b130e 68%),
-    url('/stadium.webp') center center/100% 100% no-repeat;
+    url('/wicket.webp') center center/100% 100% no-repeat;
 }
 .hero .wrap {
   position: relative;
@@ -322,9 +322,9 @@ h3 > svg:not(.flag),
 }
 .orb {
   position: absolute;
-  width: 31%;
+  width: 28%;
   aspect-ratio: 1;
-  right: 9.7%;
+  right: 14%;
   top: 44%;
   transform: translateY(-50%);
   filter: drop-shadow(0 20px 36px #03071360);
@@ -338,14 +338,27 @@ h3 > svg:not(.flag),
 }
 .sphere {
   animation: float 9s ease-in-out infinite;
+  border-radius: 50%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.sphere:active {
+  cursor: grabbing;
+}
+.sphere:disabled {
+  opacity: 1;
+}
+.sphere > * {
+  pointer-events: none;
 }
 .sphere.ready img {
   visibility: hidden;
 }
 .orb i {
   position: absolute;
-  background: #d6ff66;
-  box-shadow: 0 0 7px #baff01;
+  pointer-events: none;
+  background: #ffaf53;
+  box-shadow: 0 0 7px #ff9521;
   width: 3px;
   height: 3px;
   border-radius: 100%;
@@ -361,14 +374,6 @@ h3 > svg:not(.flag),
   width: 8px;
   height: 1.5px;
   rotate: -26deg;
-}
-.streak {
-  position: absolute;
-  left: -74%;
-  top: -26%;
-  width: 238%;
-  height: 155%;
-  filter: drop-shadow(0 0 6px #b0ff16);
 }
 @keyframes dust {
   50% {
@@ -553,30 +558,12 @@ h2 {
   gap: 20px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.feature {
-  padding: 28px;
-}
-.feature:hover {
-  transform: translateY(-3px);
-  border-color: #628d43;
-}
-.feature > svg:first-child {
-  width: 30px;
-  height: 30px;
-  color: var(--lime);
-}
-.feature > svg + svg {
-  float: right;
-  color: var(--muted);
-}
 h3 {
   gap: 12px;
   font-size: 21px;
   letter-spacing: -0.6px;
 }
-.feature h3 {
-  margin: 24px 0 8px;
-}
+
 footer {
   gap: 20px;
   padding: 32px 0;
@@ -1223,7 +1210,7 @@ dialog p {
     background:
       linear-gradient(0deg, #070b12 0%, #07101ec9 24%, transparent 65%),
       linear-gradient(90deg, #050a13eb, #050a13aa 56%, transparent),
-      url('/stadium.webp') 78% center/auto 100%;
+      url('/wicket.webp') 80% center/auto 100%;
   }
   .hero .wrap {
     padding: 38px 0 86px;
@@ -1249,10 +1236,7 @@ dialog p {
     right: -3.2%;
     top: 45%;
   }
-  .streak {
-    left: -40%;
-    width: 180%;
-  }
+
   .copy p {
     font-size: 14px;
     width: 65%;

@@ -1,15 +1,16 @@
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
   Compass,
-  Radio,
+  Rotate3D,
+  Box,
   MessagesSquare,
   Trophy,
   Sparkles,
   Crosshair,
-  Activity,
+  AudioLines,
 } from 'lucide-react'
 import { notation, rate, symbol, type Ball, type State } from './game'
 import type { Live } from './live'
@@ -22,61 +23,62 @@ export function Logo() {
   )
 }
 function Orb() {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLButtonElement>(null)
+  const [enabled, setEnabled] = useState(false)
   useEffect(() => {
-    const query = matchMedia('(min-width: 800px) and (prefers-reduced-motion: no-preference)')
+    const query = matchMedia('(prefers-reduced-motion: no-preference)')
     let clean: (() => void) | undefined,
-      active = true
-    function load() {
+      version = 0
+    async function load() {
+      const current = ++version
       clean?.()
-      if (query.matches && document.createElement('canvas').getContext('webgl2'))
-        import('./scene')
-          .then(({ mount }) => {
-            if (active && query.matches && ref.current) clean = mount(ref.current)
-          })
-          .catch(() => {})
+      clean = undefined
+      setEnabled(false)
+      if (!query.matches || !window.WebGL2RenderingContext) return
+      try {
+        const { mount } = await import('./scene')
+        if (current !== version || !ref.current) return
+        clean = mount(ref.current)
+        setEnabled(true)
+      } catch {
+        /* The static ball remains visible when WebGL is unavailable. */
+      }
     }
-    load()
+    void load()
     query.addEventListener('change', load)
     return () => {
-      active = false
+      version++
       clean?.()
       query.removeEventListener('change', load)
     }
   }, [])
   return (
-    <div className="orb" aria-hidden="true">
-      <svg className="streak" viewBox="0 0 800 500" fill="none">
-        <defs>
-          <linearGradient id="flash" x1="0" x2="1" y1="1" y2="0">
-            <stop stopColor="#7fac01" stopOpacity="0" />
-            <stop offset=".28" stopColor="#c3ff46" />
-            <stop offset=".64" stopColor="#dcff95" />
-            <stop offset="1" stopColor="#aaff00" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[0, 1, 2, 3].map((v) => (
-          <path
-            key={v}
-            stroke="url(#flash)"
-            strokeWidth={[2, 0.8, 5, 0.6][v]}
-            opacity={[1, 0.8, 0.4, 0.7][v]}
-            transform={'translate(0 ' + [0, -9, 6, 24][v] + ')'}
-            d="M0 436 Q440 363 795 40"
-          />
-        ))}
-      </svg>
-      <div ref={ref} className="sphere">
-        <img alt="" src="/ball.webp" />
-      </div>
-      {Array.from({ length: 65 }, (_, n) => (
+    <div className="orb">
+      <button
+        ref={ref}
+        type="button"
+        className="sphere"
+        disabled={!enabled}
+        aria-label="Spin the cricket ball"
+        title="Drag to rotate or click to spin"
+      >
+        <img alt="" draggable="false" src="/ball.webp" />
+      </button>
+      {enabled && (
+        <span className="drag-hint">
+          <Rotate3D />
+          Drag to spin
+        </span>
+      )}
+      {Array.from({ length: 45 }, (_, n) => (
         <i
           key={n}
+          aria-hidden="true"
           style={{
-            left: ((n * 53) % 157) - 30 + '%',
-            top: ((n * 73) % 123) - 10 + '%',
+            left: ((n * 53) % 164) - 24 + '%',
+            top: ((n * 73) % 106) - 4 + '%',
             animationDelay: -n * 0.4 + 's',
-            opacity: 0.25 + (n % 6) * 0.12,
+            opacity: 0.23 + (n % 6) * 0.12,
           }}
         />
       ))}
@@ -97,7 +99,17 @@ const Hero = memo(function Hero() {
             <br />
             Neither should
             <br />
-            <span>the action.</span>
+            <span>
+              the action.
+              <svg
+                className="underline"
+                viewBox="0 0 340 21"
+                aria-hidden="true"
+                preserveAspectRatio="none"
+              >
+                <path d="M1 16Q135 -3 339 6Q240 4 71 18L87 14 3 20Z M172 15L328 9 251 10Z" />
+              </svg>
+            </span>
           </h1>
           <p>
             Follow every delivery, predict every over and experience cricket with AI-powered
@@ -237,17 +249,14 @@ function Preview({ s, feed }: { s: State; feed: Ball[] }) {
   )
 }
 const features = [
-  ['live', Radio, 'Live match centre', 'Follow the score, every ball and the full scorecard.'],
-  ['predictions', Crosshair, 'Over predictions', 'Call the next over and earn up to 10 points.'],
-  ['leaderboard', Trophy, 'Leaderboard', 'See how your calls stack up against fellow fans.'],
-  ['chat', MessagesSquare, 'Fan zone', 'Celebrate a six or debate the next over together.'],
-  ['ask', Sparkles, 'Ask the Match', 'Ask about runs, wickets and standout performances.'],
-  [
-    'commentary',
-    Activity,
-    'Ball by ball',
-    'Read instant delivery notes with optional AI commentary.',
-  ],
+  ['predictions', Crosshair, 'Over predictions', 'Call the next over. Earn up to 10 points.'],
+  ['leaderboard', Trophy, 'Leaderboard', 'See how your calls stack up.'],
+  ['ask', Sparkles, 'Ask the Match', 'Get answers from the scorecard.'],
+] as const
+const shortcuts = [
+  ['live', Box, '3D match replay', 'Watch recent deliveries'],
+  ['chat', MessagesSquare, 'Fan zone', 'Join the conversation'],
+  ['commentary', AudioLines, 'Ball by ball', 'Read the latest commentary'],
 ] as const
 export function Home({ live }: { live: Live }) {
   return (
@@ -266,6 +275,26 @@ export function Home({ live }: { live: Live }) {
           ) : (
             <div className="loading">Connecting to the match…</div>
           )}
+          {live.state && (
+            <div className="matchfoot">
+              <span>
+                <strong>{live.state.current.number === 1 ? '1st' : '2nd'} innings</strong>
+                <i />
+                {live.state.result ||
+                  (live.state.current.target
+                    ? 'Australia need ' +
+                      Math.max(0, live.state.current.target - live.state.current.runs) +
+                      ' off ' +
+                      (120 - live.state.current.legal) +
+                      ' balls'
+                    : 'India batting first')}
+              </span>
+              <a href="#live">
+                <Box />
+                3D replay
+              </a>
+            </div>
+          )}
         </section>
         <section id="features">
           <div className="eyebrow">
@@ -274,11 +303,40 @@ export function Home({ live }: { live: Live }) {
           <h2>Inside the game</h2>
           <div className="features">
             {features.map(([id, Icon, title, text]) => (
-              <a className="panel feature" key={id} href={'#' + id}>
-                <Icon />
+              <a
+                className="panel feature"
+                key={id}
+                href={'#' + id}
+                onPointerMove={(e) => {
+                  if (e.pointerType === 'touch') return
+                  const el = e.currentTarget,
+                    box = el.getBoundingClientRect()
+                  el.style.setProperty('--rx', 4 - (8 * (e.clientY - box.top)) / box.height + 'deg')
+                  el.style.setProperty(
+                    '--ry',
+                    (9 * (e.clientX - box.left)) / box.width - 4.5 + 'deg',
+                  )
+                }}
+              >
+                <div className="card-art" />
+                <div className="card-text">
+                  <Icon />
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
                 <ArrowUpRight />
-                <h3>{title}</h3>
-                <p>{text}</p>
+              </a>
+            ))}
+          </div>
+          <div className="shortcuts">
+            {shortcuts.map(([id, Icon, title, text]) => (
+              <a key={id} href={'#' + id}>
+                <Icon />
+                <div>
+                  <b>{title}</b>
+                  <small>{text}</small>
+                </div>
+                <ChevronRight />
               </a>
             ))}
           </div>

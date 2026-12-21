@@ -1,4 +1,5 @@
 import './offline'
+import './visuals'
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 test('landing, match changes, signup, picks, moderation, fan chat, grounded answers and profile', async ({

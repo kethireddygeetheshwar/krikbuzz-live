@@ -1,8 +1,8 @@
 # Verification and traceability
 
-The local production build completed with type checking. The browser entry was 81.28 kB gzipped. The optional Three.js chunk was 133.46 kB gzipped and triggered Vite's 500 kB uncompressed warning. Vite also warned about Lucide's use-client directive in this client-only bundle.
+The local production build completed with type checking. The browser entry was 83.66 kB gzipped. The optional Three.js chunk was 139.45 kB gzipped and triggered Vite's 500 kB uncompressed warning. Vite also warned about Lucide's use-client directive in this client-only bundle.
 
-**Executed results** include 10 passing Vitest cases, 4 passing Playwright cases, a separate PostgreSQL 17 test and a [50-client benchmark](LOAD_TEST_REPORT.md). The first test cycle exposed a false rejection of normal fan chat. The corrected filter passes both normal and abusive examples. Browser tests use a fresh database and an isolated seeded admin. No test rankings are injected into the public match.
+**Executed results** include 10 passing Vitest cases, 6 passing Playwright cases, a separate PostgreSQL 17 test and a [50-client benchmark](LOAD_TEST_REPORT.md). The first test cycle exposed a false rejection of normal fan chat. The corrected filter passes both normal and abusive examples. Browser tests use a fresh database and an isolated seeded admin. No test rankings are injected into the public match.
 
 | Requirement | Reproduction and coverage |
 | --- | --- |
@@ -18,6 +18,7 @@ The local production build completed with type checking. The browser entry was 8
 | Questions, missing data, supported statistics and unsupported future results | npm test, grounding and provider cases. npm run e2e, assistant and source checks |
 | Landing, navigation, mobile layout and reduced motion | npm run e2e, eight routes at 360, 375, 390, 430, 768, 1024, 1280 and 1440 px. Checked page width, desktop and phone screenshots |
 | Score updates, live feed, loading and errors | npm run e2e, changing delivery ID, delayed fetch, blocked chat and socket interruption |
+| 3D ball and match replay | npm run e2e, drag and keyboard controls, camera selection, pinned delivery through a score update, live follow, expanded view, runs chart, touch and reduced motion |
 | Admin, offline PWA, highlights | npm run e2e, manual delivery, offline reload and reconnect. npm test and tests/postgres.ts, stored highlights |
 | Hosted build and public routes | node tests/smoke.mjs https://krikbuzz-live-production.up.railway.app |
 

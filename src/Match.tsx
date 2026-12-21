@@ -1,3 +1,4 @@
+import { Replay } from './Replay'
 import { Voice, Alerts } from './Extras'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
@@ -7,6 +8,7 @@ import {
   Radio,
   Trophy,
   ChevronDown,
+  ArrowUp,
   LockKeyhole,
   MessagesSquare,
   Target,
@@ -104,7 +106,10 @@ function Score({ s, live }: Props) {
           </div>
         </div>
         <div>
-          <small>Last 6 balls</small>
+          <div className="between recentLabel">
+            <small>Last 6 balls</small>
+            <Alerts />
+          </div>
           <Recent feed={live.feed} />
           <p>
             {s.result ||
@@ -118,7 +123,41 @@ function Score({ s, live }: Props) {
           </p>
         </div>
       </div>
+      <div className="inningsTrack" aria-label="Innings progress">
+        <div style={{ width: (100 * i.legal) / 120 + '%' }} />
+      </div>
     </section>
+  )
+}
+function CompactScore({ s, live }: Props) {
+  const anchor = useRef<HTMLDivElement>(null)
+  const [show, display] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      display(entry.boundingClientRect.top < 0),
+    )
+    observer.observe(anchor.current!)
+    return () => observer.disconnect()
+  }, [])
+  const i = s.current
+  return (
+    <div ref={anchor} className="scoreAnchor">
+      {show && (
+        <button
+          className="miniScore"
+          aria-label="Return to live scoreboard"
+          onClick={() => window.scrollTo(0, 0)}
+        >
+          <Flag team={i.battingTeam} />
+          <strong>
+            {i.runs}/{i.wickets}
+          </strong>
+          <span>{notation(i.legal)} ov</span>
+          <small>{live.status === 'Connected' ? 'Demo' : live.status}</small>
+          <ArrowUp />
+        </button>
+      )}
+    </div>
   )
 }
 export function Match(p: Props) {
@@ -138,13 +177,17 @@ export function Match(p: Props) {
           </a>
         ))}
       </nav>
+      <CompactScore {...p} />
       <div className="switch" key={page}>
         {page === 'live' ? (
           <div className="columns">
-            <Feed balls={p.live.feed.slice(-8)} />
+            <div className="matchStream">
+              <Replay feed={p.live.feed} />
+              <Feed balls={p.live.feed.slice(-8)} />
+            </div>
             <aside>
-              <Alerts />
               <Call {...p} compact />
+              <Runs i={p.s.current} key={p.s.round + '-' + p.s.current.number} />
               <Panel title="Ask the Match" icon={<Sparkles />}>
                 <p>Every answer starts with the game.</p>
                 <a className="link" href="#ask">
@@ -250,6 +293,60 @@ function Summaries({ s }: { s: State }) {
     </Panel>
   )
 }
+function Runs({ i }: { i: Innings }) {
+  const [pin, setPin] = useState<number>()
+  const selected = pin ?? i.overs.length - 1
+  const max = Math.max(12, ...i.overs)
+  return (
+    <section className="runs">
+      <div className="between">
+        <h3>
+          <Activity />
+          Runs by over
+        </h3>
+        {pin !== undefined && (
+          <button className="link" onClick={() => setPin(undefined)}>
+            Latest
+          </button>
+        )}
+      </div>
+      <div className="bars" aria-label="Select an over">
+        {Array.from({ length: 20 }, (_, k) => {
+          const runs = i.overs[k]
+          return (
+            <button
+              type="button"
+              key={k}
+              disabled={runs === undefined}
+              aria-label={
+                'Over ' + (k + 1) + (runs === undefined ? ' upcoming' : ', ' + runs + ' runs')
+              }
+              aria-pressed={selected === k}
+              onClick={() => setPin(pin === k ? undefined : k)}
+            >
+              <span style={{ height: Math.max(3, ((runs ?? 0) / max) * 100) + '%' }} />
+              <small>{k === 0 || (k + 1) % 5 === 0 ? k + 1 : ''}</small>
+            </button>
+          )
+        })}
+      </div>
+      <div className="between">
+        <small>
+          {selected < 0
+            ? 'Waiting for first ball'
+            : 'Over ' +
+              (selected + 1) +
+              (selected >= Math.floor(i.legal / 6) && !i.done ? ' · In progress' : '')}
+        </small>
+        {selected >= 0 && (
+          <strong>
+            {i.overs[selected]} {i.overs[selected] === 1 ? 'run' : 'runs'}
+          </strong>
+        )}
+      </div>
+    </section>
+  )
+}
 function Card({ i }: { i: Innings }) {
   return (
     <Panel title={i.battingTeam + ' · ' + i.runs + '/' + i.wickets} icon={<Activity />}>
@@ -309,14 +406,7 @@ function Card({ i }: { i: Innings }) {
       </table>
       <h4>Fall of wickets</h4>
       {i.fall.length ? i.fall.map((x) => <p key={x}>{x}</p>) : <p>No wickets yet</p>}
-      <h4>Runs per over</h4>
-      <div className="pills">
-        {i.overs.map((r, j) => (
-          <span key={j}>
-            {j + 1} · <b>{r}</b>
-          </span>
-        ))}
-      </div>
+      <Runs i={i} />
     </Panel>
   )
 }
@@ -476,7 +566,13 @@ function Board({ s, user, compact, live }: Props & { compact?: boolean }) {
       ) : !value ? (
         <p className="loading">Loading standings…</p>
       ) : !rows.length ? (
-        <p>Be the first to finish a prediction. Rankings appear after the over ends.</p>
+        <div className="emptyBoard">
+          <h4>Take the first spot</h4>
+          <p>Predict the next over to join the leaderboard. Points appear when the over ends.</p>
+          <a className="link" href="#predictions">
+            Make your call <ArrowRight />
+          </a>
+        </div>
       ) : (
         <>
           {!compact && (
@@ -680,7 +776,7 @@ function Ask() {
   return (
     <Panel title="Ask the Match" icon={<Sparkles />}>
       <h4>Every answer starts with the game.</h4>
-      <p>Ask the match. Get answers backed by the game.</p>
+      <p>Ask about this round’s score, batters or last completed over.</p>
       <div className="pills">
         {[
           'Who is the top scorer?',

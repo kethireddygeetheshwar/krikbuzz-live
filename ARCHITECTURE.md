@@ -14,7 +14,7 @@ flowchart LR
   R[Optional Redis wake-up] --> G
 ```
 
-**Process model.** Node serves the Vite assets, REST and read-only sockets together. Same-origin hosting simplifies routing and reconnects. React renders the latest snapshot. Browser timers never score or lock predictions. The desktop Three.js module maps the ball photograph onto a tessellated sphere, limits rendering to about 25 fps, stops drawing offscreen and disposes resources on navigation. No WebGL is required for mobile or reduced motion.
+**Process model.** Node serves the Vite assets, REST and read-only sockets together. Same-origin hosting simplifies routing and reconnects. React renders the latest snapshot. Browser timers never score or lock predictions. The desktop hero renders a procedural leather ball with raised stitches. The replay scene builds a stadium and illustrates a trajectory from the selected delivery. The simulator stores outcomes only, so these paths are illustrative. Selecting a delivery pins the replay independently of the live score. Both scenes load Three.js on demand and release their resources on navigation. Static views support devices without WebGL. Reduced motion disables autoplay.
 
 **Simulation.** Each process has a non-overlapping 200 ms poll. A due match row locked for update grants one delivery. The transaction advances the database deadline by 2.3 seconds. A competing PostgreSQL writer rechecks the condition after waiting. Crash before commit rolls back the lease. A later process resumes the stored state. A manual admin delivery uses the same row lock and resets the deadline. There is no pause switch for this always-live demo.
 

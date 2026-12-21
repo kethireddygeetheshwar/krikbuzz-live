@@ -8,6 +8,14 @@ Follow a continuous **simulated** India–Australia T20, call the next over, cha
 
 ![Krikbuzz Live showing a simulated match on the landing page](docs/landing.jpg)
 
+## Explore the 3D replay
+
+Drag the ball on the desktop home page to spin it. In [Live Match](https://krikbuzz-live-production.up.railway.app/#live), select any of the last six deliveries to replay it while the score keeps updating. Switch between the side, bowler and overhead cameras, or drag the view. Choose **Latest** to follow new deliveries again.
+
+The replay uses each simulated result to illustrate a possible ball path. The simulator does not record tracking coordinates.
+
+![Krikbuzz Live match centre with a 3D delivery replay and runs by over](docs/replay.jpg)
+
 ## Run the project
 
 Use Node.js 24 LTS or Node 26, npm and a modern browser. From the repository root run
@@ -49,4 +57,4 @@ Build before browser tests. Playwright uses installed Chrome. The smoke test exp
 
 ## Scope
 
-The service is deliberately scoped to the demo match. The standings are real user results. No demo fans or pre-filled chats are seeded. The scorecard header and the hero use original generated stadium and ball artwork. The K mark and flag graphics are drawn in SVG. Inter and Anton ship locally via Fontsource. The 3D scene is an optional desktop download.
+The service is deliberately scoped to the demo match. The standings are real user results. No demo fans or pre-filled chats are seeded. The scorecard header and the hero use original generated stadium and ball artwork. The K mark and flag graphics are drawn in SVG. Inter and Anton ship locally via Fontsource. Three.js loads separately for the interactive ball and replay. The score and delivery details also work without WebGL.

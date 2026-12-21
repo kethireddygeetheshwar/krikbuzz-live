@@ -8,6 +8,7 @@ import type { User } from './game'
 
 import '@fontsource/anton/latin-400.css'
 import './styles.css'
+import './broadcast.css'
 
 const nav = {
   home: 'Home',
