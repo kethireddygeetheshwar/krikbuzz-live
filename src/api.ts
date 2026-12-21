@@ -9,13 +9,13 @@ import jwt from 'jsonwebtoken'
 import {buckets,upcoming} from './game.ts'
 import {state,history,publish,type DB} from './db.ts'
 import {simulate} from './simulator.ts'
-import {answer,comment,moderate} from './ai.ts'
+import {ask,comment,moderate} from './ai.ts'
 import {gateway,validCursor} from './gateway.ts'
 
 const email=z.email().max(254).transform(s=>s.toLowerCase())
 const password=z.string().min(8).refine(s=>Buffer.byteLength(s)<=72,'Use 8 to 72 bytes')
 const login=z.object({email,password})
-const signup=login.extend({name:z.string().trim().min(2).max(40).regex(/^[\p{L}\p{M} .'-]+$/u)})
+const signup=login.extend({name:z.string().trim().min(2).max(40).regex(/^(?=.*\p{L})[\p{L}\p{M}\p{N} .'-]+$/u)})
 const pick=z.object({innings:z.int().min(1).max(2),over:z.int().min(1).max(20),round:z.int().positive().optional(),bucket:z.enum(buckets)})
 class Failure extends Error{status:number;constructor(status:number,message:string){super(message);this.status=status}}
 const limiter=(limit:number)=>rateLimit({windowMs:60000,limit,standardHeaders:true,legacyHeaders:false,message:{error:'Too many requests. Try again shortly.'}})
@@ -117,7 +117,7 @@ app.post(match+'/chat',auth,async(req,res)=>{
 app.post(match+'/ask',limiter(60),async(req,res)=>{
  const {question}=z.object({question:z.string().trim().min(1).max(240)}).parse(req.body)
  const s=await state(db.q)
- res.json({answer:answer(s,question),seq:s.seq,round:s.round,innings:s.current.number})
+ res.json({...await ask(s,question),seq:s.seq,round:s.round,innings:s.current.number})
 })
 app.get(match+'/admin',auth,admin,async(_,res)=>{
  const [metrics]=await db.q(`select seq,updated_at as updated,(select count(*) from commentary where status='pending') pending,(select count(*) from chat) published,(select count(*) from attempts where blocked) blocked,clock_timestamp()-updated_at<interval '5 seconds' as running from matches where id='demo'`)
@@ -148,7 +148,7 @@ function worker(fn:()=>Promise<unknown>,ms:number){
 }
 if(auto){
  worker(async()=>{if(await simulate(db))await hub.flush()},200)
- worker(()=>comment(db),350)
+ worker(async()=>{if(await comment(db))await hub.flush()},350)
  worker(()=>db.q("delete from attempts where sent<now()-interval '24 hours'"),600000)
 }
 return {app,server,hub,async stop(){

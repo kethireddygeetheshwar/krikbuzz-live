@@ -23,7 +23,7 @@ export async function moderate(text:string){
  if(result==='BLOCK')return 'blocked'
  if(result==='SAFE')return 'approved'
  // Conservative local mode accepts short plain-language messages only.
- return /^[\p{L}\p{N}\p{M}\p{Extended_Pictographic} .,!?'"’():+\-\s]+$/u.test(text)&&!/(https?:|www\.|(.)\1{12})/i.test(text)?'screened':'blocked'
+ return /^[\p{L}\p{N}\p{M}\p{Extended_Pictographic} .,!?'"’():+\-\s]+$/u.test(text)&&!/(?:https?:|www\.|(.)\1{12})/i.test(text)?'screened':'blocked'
 }
 export function lines(b:Ball){
  const {batter:a,bowler:p,batterRuns:r,totalRuns:t}=b
@@ -40,14 +40,22 @@ if(!job)return
 const {seq}=job
 const [{delivery}]=await db.q("select delivery from balls where match='demo' and seq=$1",[seq])
 const options=lines(delivery)
-const choice=await model('Edit a cricket broadcast. Return the most engaging appropriate line verbatim from options, with no quotation marks.',{delivery,options})
-const ai=!!choice&&options.includes(choice)
-const text=ai?choice:options[seq%options.length],status=ai?'ai-selected':'local'
+const lead=delivery.isWicket?['Breakthrough!','Gone!']:delivery.extraType?['Extras!','Added to the total.']:delivery.batterRuns>=4?['Big hit!','To the rope!']:delivery.batterRuns?['Moving along.','The score ticks up.']:['No change.','Kept quiet.']
+const choice=await model('Compose one short broadcast line. Use one exact phrase from lead, a space, then one exact sentence from options. Return the line only.',{delivery,lead,options})
+const ai=lead.some((intro:string)=>options.some(line=>choice===intro+' '+line))
+const text=ai?choice:options[seq%options.length],status=ai?'ai':'local'
 await db.tx(async q=>{
  const changed=await q("update commentary set body=$1,status=$2 where match='demo' and seq=$3 and status='pending' returning seq",[text,status,seq])
  if(changed.length)await publish(q,{type:'commentary',seq,text,status})
 })
 return text
+}
+export async function ask(s:State,question:string){
+ const fact=answer(s,question)
+ if(fact===refusal)return {answer:fact,source:'match'}
+ const prefixes=['','From the scorecard: ','The match log shows: ']
+ const result=await model('Format the given fact for a fan. Output one exact prefix immediately followed by the unchanged fact.',{prefixes,fact})
+ return result&&prefixes.some(p=>p+fact===result)?{answer:result,source:'ai'}:{answer:fact,source:'match'}
 }
 export function answer(s:State,raw:string){
 const q=raw.toLowerCase().trim().replace(/[?.!]+$/,'')

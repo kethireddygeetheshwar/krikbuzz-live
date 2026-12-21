@@ -15,7 +15,7 @@ export async function gateway(server:Server,db:DB,allowed:(origin?:string,host?:
  function disconnect(){for(const ws of wss.clients)ws.terminate()}
  let busy=false
  async function flush(){
- if(busy||!fans.size)return
+ if(busy)return
  busy=true
  try{
  for(const row of await db.q("select version,payload from events where version>$1 order by version limit 100",[cursor])){
@@ -24,9 +24,13 @@ export async function gateway(server:Server,db:DB,allowed:(origin?:string,host?:
  }
  }catch{disconnect()}finally{busy=false}
  }
- const poll=setInterval(flush,120)
+ // Redis is a wake-up signal only. Ordered data always comes from the committed outbox.
+ const wake=await redisWakeup(flush)
+ const poll=setInterval(flush,180)
  server.on('upgrade',(req,socket,head)=>{
- const u=new URL(req.url||'/','http://localhost'),since=u.searchParams.get('since')??'0'
+ let u:URL
+ try{u=new URL(req.url||'/','http://localhost')}catch{return socket.destroy()}
+ const since=u.searchParams.get('since')??'0'
  if(u.pathname!='/ws'||u.searchParams.get('matchId')!=='demo'||!validCursor(since)||!allowed(req.headers.origin,req.headers.host)||fans.size>=2000)return socket.destroy()
  wss.handleUpgrade(req,socket,head,ws=>{
  ws.on('error',()=>ws.terminate())
@@ -61,5 +65,16 @@ export async function gateway(server:Server,db:DB,allowed:(origin?:string,host?:
  void replay().catch(()=>ws.terminate())
  })
  })
- return {fans,flush,stop(){clearInterval(poll);clearInterval(beat);disconnect();wss.close()}}
+ return {fans,async flush(){wake.send();await flush()},stop(){wake.stop();clearInterval(poll);clearInterval(beat);disconnect();wss.close()}}
+}
+async function redisWakeup(flush:()=>Promise<void>){
+ const url=process.env.REDIS_URL
+ if(!url)return {send(){},stop(){}}
+ const {createClient}=await import('redis')
+ const pub=createClient({url,disableOfflineQueue:true}),sub=pub.duplicate()
+ for(const client of [pub,sub])client.on('error',()=>console.error('Redis unavailable, polling database'))
+ const channel='krikbuzz:demo'
+ void pub.connect().catch(()=>{})
+ void sub.connect().then(()=>sub.subscribe(channel,()=>{void flush()})).catch(()=>{})
+ return {send(){if(pub.isReady)void pub.publish(channel,'ready').catch(()=>{})},stop(){if(pub.isOpen)pub.destroy();if(sub.isOpen)sub.destroy()}}
 }

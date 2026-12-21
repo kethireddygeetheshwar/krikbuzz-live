@@ -1,3 +1,4 @@
+import lockfile from 'proper-lockfile'
 import pg from 'pg'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {initial,type State,type Ball} from './game.ts'
@@ -23,11 +24,12 @@ if(url){
  close=()=>pool.end()
 }else{
  if(path!=='memory://')mkdirSync(path,{recursive:true})
+ const release=path==='memory://'?null:await lockfile.lock(path,{stale:10000,retries:{retries:6,minTimeout:500,maxTimeout:2500}})
  const db=new PGlite(path)
  await db.exec(schema)
  q=async<T>(sql:string,args?:unknown[])=>(await db.query<T>(sql,args)).rows
  tx=fn=>db.transaction(tr=>fn(async<T>(sql:string,args?:unknown[])=>(await tr.query<T>(sql,args)).rows))
- close=()=>db.close()
+ close=async()=>{await db.close();await release?.()}
 }
 await q("insert into matches(id,state) values('demo',$1) on conflict do nothing",[JSON.stringify(initial())])
 return {q,tx,close}
