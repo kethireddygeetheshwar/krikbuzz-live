@@ -1,0 +1,52 @@
+# Krikbuzz Live
+
+**Every ball. Every moment. Every fan.**
+
+[Open Krikbuzz Live](https://krikbuzz-live-production.up.railway.app) · [Enter the match centre](https://krikbuzz-live-production.up.railway.app/#live) · [Health check](https://krikbuzz-live-production.up.railway.app/api/health)
+
+Follow a continuous **simulated** India–Australia T20, call the next over, chat with fans and ask about the score. The match uses simulated deliveries and player lineups. No official score provider or tournament affiliation is implied.
+
+![Krikbuzz Live showing a simulated match on the landing page](docs/landing.jpg)
+
+## Run the project
+
+Use Node.js 24 LTS or Node 26, npm and a modern browser. From the repository root run
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open [the home page](http://127.0.0.1:3000) or [the live centre](http://127.0.0.1:3000/#live). The server starts a file-backed PGlite database in `data/` when no database URL is supplied. First startup initializes PostgreSQL and seeds the demo. Only run one process per embedded directory. `npm run dev` builds and starts the same service. Rebuild after browser edits.
+
+To enable admin access, copy `.env.example` to `.env`, set a new ADMIN_EMAIL and a unique ADMIN_PASSWORD before launch, then log in. Existing accounts cannot be promoted by setting that email. To retain tokens across local restarts supply a random JWT_SECRET. See [environment settings](ENVIRONMENT_VARIABLES.md).
+
+## Try a match
+
+1. Watch the over notation and last six deliveries. Open Commentary to see extras and dismissals. The Scorecard includes batting, bowling, over totals and completed innings highlights.
+2. Sign up. Pick 0–5, 6–10 or 11+ on Predictions. Wait for the specified over to finish. The leaderboard aggregates scored predictions across demo rounds.
+3. Open Fan Zone in another tab. Each tab signs in separately. Chat is public to spectators. Avoid sharing personal information.
+4. Ask “Who is the top scorer?” or “What happened in the previous over?” Statistics come from the persisted match. Without an OpenRouter key, match notes and answers are deterministic. A configured model can compose constrained commentary, screen messages, format answers and curate highlights.
+5. After the first online load, reopen the scorecard offline. The last snapshot stays visible with its connection warning. Wicket alerts require browser permission and an open client. Chrome speech recognition, when available, fills the question field for review.
+
+## Verify
+
+```sh
+npm test
+npm run e2e
+npm run load
+node tests/smoke.mjs http://127.0.0.1:3000
+```
+
+Build before browser tests. Playwright uses installed Chrome. The smoke test expects a running server. For a disposable empty PostgreSQL database set TEST_DATABASE_URL and run `node tests/postgres.ts`. Never point that test at a shared database. The load test starts its own server. Generated files go under ignored local directories.
+
+## Engineering notes
+
+- [Architecture](ARCHITECTURE.md), [database](DATABASE_SCHEMA.md), [API](API_DOCUMENTATION.md) and [reconnection](REALTIME_RECONNECTION.md)
+- [AI guardrails](AI_GUARDRAILS.md), [security](SECURITY.md) and [deployment](DEPLOYMENT.md)
+- [Test matrix](TESTING_REPORT.md), [50-client results](LOAD_TEST_REPORT.md) and [walkthrough answers](WALKTHROUGH_ANSWERS.md)
+
+## Scope
+
+The service is deliberately scoped to the demo match. The standings are real user results. No demo fans or pre-filled chats are seeded. The scorecard header and the hero use original generated stadium and ball artwork. The K mark and flag graphics are drawn in SVG. Inter and Anton ship locally via Fontsource. The 3D scene is an optional desktop download.
