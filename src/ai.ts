@@ -2,6 +2,22 @@ import { rate, type State, type Ball } from './game.ts'
 import { publish, type DB } from './db.ts'
 export const refusal = "I don't have enough match data to answer that reliably."
 let cooldown = 0
+// Never let an empty, misspelled or paid model setting select a billable route.
+function freeModel() {
+  const id = process.env.OPENROUTER_MODEL?.trim()
+  return id && /^[a-z0-9_.-]+\/[a-z0-9_.-]+:free$/i.test(id) ? id : 'openrouter/free'
+}
+let lastResult = 'waiting'
+export function aiStatus() {
+  return {
+    routing: freeModel() === 'openrouter/free' ? 'openrouter/free' : 'free-variant',
+    provider: !process.env.OPENROUTER_API_KEY
+      ? 'disabled'
+      : Date.now() < cooldown
+        ? 'rate-limited'
+        : lastResult,
+  }
+}
 export async function model(task: string, facts: unknown, timeout = 2600): Promise<string> {
   const key = process.env.OPENROUTER_API_KEY
   if (!key || Date.now() < cooldown) return ''
@@ -12,7 +28,8 @@ export async function model(task: string, facts: unknown, timeout = 2600): Promi
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(timeout),
         body: JSON.stringify({
-          model: process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini',
+          model: freeModel(),
+          provider: { max_price: { prompt: 0, completion: 0, request: 0 } },
           max_tokens: 64,
           messages: [
             {
@@ -24,6 +41,7 @@ export async function model(task: string, facts: unknown, timeout = 2600): Promi
         }),
       })
       if (res.status === 429) {
+        lastResult = 'waiting'
         cooldown = Date.now() + 60000
         return ''
       }
@@ -31,10 +49,15 @@ export async function model(task: string, facts: unknown, timeout = 2600): Promi
         await new Promise((r) => setTimeout(r, 300))
         continue
       }
-      if (!res.ok) return ''
+      if (!res.ok) {
+        lastResult = 'unavailable'
+        return ''
+      }
       const text = (await res.json()).choices[0].message.content
+      lastResult = typeof text === 'string' && text.trim() ? 'responding' : 'unavailable'
       return typeof text === 'string' ? text.trim() : ''
     } catch {
+      lastResult = 'unavailable'
       return ''
     }
   return ''

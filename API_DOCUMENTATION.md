@@ -17,6 +17,7 @@ The SPA and APIs share an origin. Requests with bodies use JSON. Authenticated c
 | GET M/chat | Public | {messages:[...]} latest 100, oldest first |
 | POST M/ask | Public, {"question":"Who is the top scorer?"} | {answer,source,seq,round,innings} |
 | GET M/summaries | Public | {summaries:[...]} last two complete innings |
+| GET M/ai-status | Public | Free routing mode and last provider availability for this replica. No credentials. Individual answers and notes have their own source labels |
 | GET M/admin | Admin bearer | seq, updated, pending, published, blocked, running, clients, provider, database |
 | POST M/simulate | Admin bearer, empty JSON object | {ball} after commit |
 

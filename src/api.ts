@@ -10,7 +10,7 @@ import { buckets, upcoming } from './game.ts'
 import { state, history, publish, type DB } from './db.ts'
 import { summarize } from './summary.ts'
 import { simulate } from './simulator.ts'
-import { ask, comment, moderate } from './ai.ts'
+import { ask, comment, moderate, aiStatus } from './ai.ts'
 import { gateway, validCursor } from './gateway.ts'
 
 const email = z
@@ -236,6 +236,7 @@ export async function createApp(db: DB, secret: string, auto = true) {
     const s = await state(db.q)
     res.json({ ...(await ask(s, question)), seq: s.seq, round: s.round, innings: s.current.number })
   })
+  app.get(match + '/ai-status', (_, res) => res.json(aiStatus()))
   app.get(match + '/summaries', async (_, res) =>
     res.json({
       summaries: await db.q(

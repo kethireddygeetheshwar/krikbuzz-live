@@ -13,7 +13,7 @@ Use a local `.env` with npm start or inject variables into the container. No bro
 | JWT_SECRET | Generate once and keep private. Minimum 32 characters in production. Local omission gives an ephemeral key |
 | ADMIN_EMAIL, ADMIN_PASSWORD | Optional new account for startup seeding. Existing accounts are unchanged |
 | OPENROUTER_API_KEY | Optional. Absence selects local rules |
-| OPENROUTER_MODEL | Default openai/gpt-4o-mini. Use an available chat-completion model |
+| OPENROUTER_MODEL | Defaults to openrouter/free. A specific provider/model:free is also accepted. Paid model names fall back to the free router |
 | REDIS_URL | Optional Pub/Sub endpoint shared by gateways. Use isolated Redis credentials per deployment |
 | TRUST_PROXY | Set to 1 only for one trusted reverse proxy. Off by default |
 | POSTGRES_PASSWORD | Compose only. Use random hex to avoid URI escaping |

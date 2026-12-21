@@ -189,6 +189,31 @@ it('replays before live events during concurrent generation, sends chat and enfo
   ws.close()
   await once(ws, 'close')
 })
+it('keeps model routing free if the model is absent or a paid name is supplied', async () => {
+  vi.stubEnv('OPENROUTER_API_KEY', randomUUID())
+  const calls: any[] = []
+  vi.stubGlobal('fetch', async (_: string, req: RequestInit) => {
+    calls.push(JSON.parse(req.body as string))
+    return Response.json({ choices: [{ message: { content: 'OK' } }] })
+  })
+  try {
+    for (const name of [undefined, 'vendor/paid', 'vendor/demo:free']) {
+      vi.stubEnv('OPENROUTER_MODEL', name)
+      await model('test', {})
+    }
+    expect(calls.map((c) => c.model)).toEqual([
+      'openrouter/free',
+      'openrouter/free',
+      'vendor/demo:free',
+    ])
+    for (const call of calls)
+      expect(call.provider.max_price).toEqual({ prompt: 0, completion: 0, request: 0 })
+    await get(path + '/ai-status').expect(200, { routing: 'free-variant', provider: 'responding' })
+  } finally {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  }
+})
 it('processes held commentary after delivery, once, with guarded provider output and timeout', async () => {
   const [b] = await history(db.q, 0, 1)
   expect(b.status).toBe('pending')

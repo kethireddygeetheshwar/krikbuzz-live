@@ -2,7 +2,7 @@
 
 The local production build completed with type checking. The browser entry was 81.28 kB gzipped. The optional Three.js chunk was 133.46 kB gzipped and triggered Vite's 500 kB uncompressed warning. Vite also warned about Lucide's use-client directive in this client-only bundle.
 
-**Executed results** include 9 passing Vitest cases, 4 passing Playwright cases, a separate PostgreSQL 17 test and a [50-client benchmark](LOAD_TEST_REPORT.md). The first test cycle exposed a false rejection of normal fan chat. The corrected filter passes both normal and abusive examples. Browser tests use a fresh database and an isolated seeded admin. No test rankings are injected into the public match.
+**Executed results** include 10 passing Vitest cases, 4 passing Playwright cases, a separate PostgreSQL 17 test and a [50-client benchmark](LOAD_TEST_REPORT.md). The first test cycle exposed a false rejection of normal fan chat. The corrected filter passes both normal and abusive examples. Browser tests use a fresh database and an isolated seeded admin. No test rankings are injected into the public match.
 
 | Requirement | Reproduction and coverage |
 | --- | --- |
@@ -14,7 +14,7 @@ The local production build completed with type checking. The browser entry was 8
 | Sub-three-second generation and latency | npm run load, maximum interval and maximum latency assertions |
 | Prediction deadlines, concurrent duplicates, bucket distance, idempotency, ranking | npm test, prediction cases. npm run e2e, saved prediction through leaderboard |
 | Moderation, validation, chat broadcast, 422 and 429 | npm test, socket and chat case. npm run e2e, blocked and accepted messages |
-| Deferred commentary, duplicate prevention, fake provider failure and timeout | npm test, pending commentary and provider tests. tests/postgres.ts, concurrent claims |
+| Free routing and price caps, deferred commentary, duplicate prevention, fake provider failure and timeout | npm test, pending commentary and provider tests. tests/postgres.ts, concurrent claims |
 | Questions, missing data, supported statistics and unsupported future results | npm test, grounding and provider cases. npm run e2e, assistant and source checks |
 | Landing, navigation, mobile layout and reduced motion | npm run e2e, eight routes at 360, 375, 390, 430, 768, 1024, 1280 and 1440 px. Checked page width, desktop and phone screenshots |
 | Score updates, live feed, loading and errors | npm run e2e, changing delivery ID, delayed fetch, blocked chat and socket interruption |

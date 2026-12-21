@@ -1,6 +1,8 @@
 # AI and grounding
 
-**Provider.** OpenRouter is optional. The model and key are server settings. The server makes bounded chat-completion requests with a 2.6-second timeout per attempt and a 64-token output cap. One server-error retry follows 300 ms later. A 429 puts this process into local mode for 60 seconds. Network failures, empty content and invalid formats fall back. A continuously running demo can generate tens of thousands of calls daily. Set a provider spending limit before enabling it.
+The service uses the [free router](https://openrouter.ai/openrouter/free) or an explicit free model variant. Every request caps prompt, completion and per-request prices at zero using [OpenRouter routing controls](https://openrouter.ai/docs/guides/routing/provider-selection#max-price). Use GET /api/matches/demo/ai-status to check the active route and last provider result. When the free quota is exhausted, deliveries continue with local notes.
+
+**Provider.** OpenRouter is optional. The model and key are server settings. The server makes bounded chat-completion requests with a 2.6-second timeout per attempt and a 64-token output cap. One server-error retry follows 300 ms later. A 429 puts this process into local mode for 60 seconds. Network failures, empty content and invalid formats fall back. A continuously running demo can generate tens of thousands of calls daily. The free quota may be exhausted within minutes.
 
 **Delivery notes.** Each ball gets one pending record. The worker sends a delivery and a closed vocabulary of permitted leads and sentences. The model composes a line from those fragments. Only exact combinations are published as AI. This trades expressive range for validation. A valid alternative produced outside that vocabulary is discarded. Without a valid completion, a delivery-specific line is labeled Match log. The simulator never awaits a model.
 
