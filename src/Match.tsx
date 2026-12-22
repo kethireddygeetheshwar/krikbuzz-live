@@ -1,4 +1,5 @@
 import { Replay } from './Replay'
+import { WhatIf } from './WhatIf'
 import { Voice, Alerts } from './Extras'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
@@ -13,6 +14,7 @@ import {
   MessagesSquare,
   Target,
   Activity,
+  GitFork,
 } from 'lucide-react'
 import {
   notation,
@@ -33,6 +35,7 @@ import { Flag, Chip, Recent, LiveTitle } from './Home'
 type Props = { live: Live; s: State; user?: User; login: () => void; page: string }
 const tabs = {
   live: 'Overview',
+  whatif: 'What If?',
   commentary: 'Commentary',
   scorecard: 'Scorecard',
   predictions: 'Predictions',
@@ -173,6 +176,7 @@ export function Match(p: Props) {
             key={id}
             href={'#' + id}
           >
+            {id === 'whatif' && <GitFork />}
             {name}
           </a>
         ))}
@@ -196,6 +200,8 @@ export function Match(p: Props) {
               </Panel>
             </aside>
           </div>
+        ) : page === 'whatif' ? (
+          <WhatIf s={p.s} feed={p.live.feed} connected={p.live.status === 'Connected'} />
         ) : page === 'scorecard' ? (
           <>
             <Summaries s={p.s} />

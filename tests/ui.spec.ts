@@ -1,5 +1,6 @@
 import './offline'
 import './visuals'
+import './whatif'
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 test('landing, match changes, signup, picks, moderation, fan chat, grounded answers and profile', async ({
@@ -79,6 +80,7 @@ test('screens at all widths, mobile navigation and reduced motion', async ({ pag
     for (const id of [
       'home',
       'live',
+      'whatif',
       'commentary',
       'scorecard',
       'predictions',

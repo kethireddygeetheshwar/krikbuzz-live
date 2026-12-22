@@ -62,7 +62,8 @@ function App() {
                 href={'#' + id}
                 onClick={() => toggle(false)}
                 className={
-                  page === id || (id === 'live' && ['scorecard', 'commentary'].includes(page))
+                  page === id ||
+                  (id === 'live' && ['scorecard', 'commentary', 'whatif'].includes(page))
                     ? 'active'
                     : ''
                 }

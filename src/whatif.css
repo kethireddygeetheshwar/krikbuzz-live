@@ -1,0 +1,248 @@
+.tabs a[href='#whatif'] svg {
+  color: var(--lime);
+  transform: rotate(90deg);
+  width: 16px;
+}
+.lab {
+  padding: clamp(18px, 2.1vw, 32px);
+  background: radial-gradient(ellipse at top right, #19345066, transparent 60%), #0e1724;
+}
+.labTop,
+.pinLine,
+.pinLine span,
+.lab h2,
+.scenarioGoal,
+.caseValue,
+.lab summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.labTop,
+.pinLine,
+.scenarioGoal {
+  justify-content: space-between;
+}
+.lab h2 {
+  margin: 0;
+  font:
+    400 32px Anton,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.lab h2 svg {
+  color: var(--lime);
+  width: 30px;
+  height: 30px;
+  transform: rotate(90deg);
+}
+.labTop p,
+.lab details p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.labTop .btn {
+  min-height: 42px;
+  font-size: 14px;
+  padding-inline: 16px;
+  white-space: nowrap;
+}
+.labTop .btn svg,
+.lab summary svg,
+.pinLine svg {
+  width: 16px;
+}
+.pinLine {
+  flex-wrap: wrap;
+  background: #070f1b;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 18px 0;
+  color: #dce6f5;
+  font-size: 14px;
+  font-weight: 550;
+}
+.pinLine span {
+  gap: 8px;
+}
+.pinLine svg,
+.scenarioGoal strong,
+.pinLine span + span {
+  color: var(--lime);
+}
+.scenarioGoal {
+  font-size: 18px;
+  font-weight: 600;
+  min-height: 36px;
+  margin-bottom: 14px;
+}
+.scenarioGoal input {
+  cursor: pointer;
+  accent-color: var(--lime);
+  width: min(52%, 520px);
+  height: 28px;
+  margin: 0;
+}
+.branches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.branch {
+  --accent: var(--lime);
+  padding: clamp(14px, 1.65vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(140deg, #b6fa4310, transparent 65%), #0b1420;
+}
+.branch + .branch {
+  --accent: #58d9ff;
+  background: linear-gradient(140deg, #58d9ff10, transparent 65%), #0b1420;
+}
+.branch h3 {
+  font-size: 18px;
+  gap: 10px;
+}
+.branch h3 span {
+  font-size: 14px;
+  font-weight: 800;
+  color: #071323;
+  background: var(--accent);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.branch b {
+  color: #eef4ff;
+  font-weight: 650;
+  margin-left: 3px;
+}
+.outcomes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  margin: 16px 0;
+}
+.outcomes button {
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid #354557;
+  background: #182536;
+  color: #e9f1ff;
+}
+.outcomes button:enabled:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.outcomes button[aria-pressed='true'],
+.outcomes button[aria-pressed='true']:enabled:hover {
+  color: #081020;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.caseValue {
+  color: var(--accent);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.caseValue strong {
+  font:
+    400 clamp(34px, 3vw, 50px)/1.2 Anton,
+    sans-serif;
+}
+.caseValue span {
+  font-size: 14px;
+  color: #d5deec;
+}
+.tiles {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--accent);
+  margin: 14px 0;
+}
+.impact {
+  margin-top: 18px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  padding: 18px 0 12px;
+  color: #d9e3f2;
+}
+.impact strong {
+  color: var(--lime);
+}
+.lab summary {
+  cursor: pointer;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab summary:hover {
+  color: #fff;
+}
+.lab details p {
+  max-width: 800px;
+  margin: 10px auto 0;
+}
+.scenarioWait {
+  padding: 40px 0;
+  text-align: center;
+}
+@media (max-width: 1050px) {
+  .tabs {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  .branches {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .labTop {
+    flex-wrap: wrap;
+  }
+  .labTop .btn {
+    width: 100%;
+  }
+  .scenarioGoal {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 16px;
+    min-height: 0;
+  }
+  .scenarioGoal input {
+    width: 100%;
+  }
+  .pinLine {
+    font-size: 12px;
+    gap: 6px;
+    padding: 9px 10px;
+    margin: 12px 0;
+  }
+  .lab {
+    padding: 14px;
+  }
+  .branch h3 {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .branch small,
+  .caseValue span {
+    font-size: 12px;
+  }
+  .outcomes {
+    gap: 4px;
+    margin: 12px 0;
+  }
+  .outcomes button {
+    font-size: 14px;
+  }
+  .tiles {
+    margin: 10px 0;
+  }
+  .labTop p {
+    font-size: 13px;
+  }
+}

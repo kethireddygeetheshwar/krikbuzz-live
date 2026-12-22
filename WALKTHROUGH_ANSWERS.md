@@ -1,5 +1,11 @@
 # Engineering walkthrough
 
+## How does What If isolate one delivery?
+
+Open the What If tab and compare a dot with a six during the first innings. The average finishing scores differ by exactly six runs. Both choices use one legal ball, keep the same striker rotation and leave the same number of wickets. Each pair then draws the same future deliveries. Change the dot to a wicket and the innings may end earlier, especially with nine wickets down.
+
+The browser waits for a synced score, pins it and runs a Web Worker. In `src/scenarios.ts`, each trial clones the innings, applies the chosen outcome with `deliver`, then uses `randomEvent` until the innings ends. Each pair uses the same seed derived from the delivery sequence and trial index. All six choices are computed once, so moving the goal or swapping choices only changes the comparison. The worker never writes to the match or the points table. Frequencies reflect the demo's fixed event rules and sample size. Player form and real match conditions are outside the model.
+
 ## How does a reconnecting fan receive every ball?
 
 The client retains the last accepted ball sequence. A new socket registers its buffer before the gateway reads the committed match snapshot. If the cursor is 120 and that snapshot is 130, the database supplies 121 through 130 in order. Incoming events accumulate during these reads. The gateway sends the snapshot, drains the buffer in event-version order, drops sequences already delivered and changes to direct sending synchronously. A later commit is visible in the next outbox poll even if Redis misses the wake-up. A transport failure simply starts this process again. See [the detailed protocol](REALTIME_RECONNECTION.md).

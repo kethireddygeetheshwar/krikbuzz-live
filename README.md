@@ -8,6 +8,14 @@ Follow a continuous **simulated** India–Australia T20, call the next over, cha
 
 ![Krikbuzz Live showing a simulated match on the landing page](docs/landing.jpg)
 
+## What if the next ball were a six?
+
+Open [What If?](https://krikbuzz-live-production.up.railway.app/#whatif) and compare a six with a wicket from the same score. Pick any two outcomes. Each square represents one of 500 simulated finishes per choice. Move the first-innings goal to see how often India reaches it. During the chase, compare Australia's wins, ties and losses.
+
+The match keeps playing above the comparison. Watch for the actual next ball, then choose **Use latest score** to start again. The percentages describe this simulator's outcomes only. Running an experiment costs no prediction points and makes no AI calls.
+
+![Side-by-side simulated finishes for two next-ball choices](docs/whatif.jpg)
+
 ## Explore the 3D replay
 
 Drag the ball on the desktop home page to spin it. In [Live Match](https://krikbuzz-live-production.up.railway.app/#live), select any of the last six deliveries to replay it while the score keeps updating. Switch between the side, bowler and overhead cameras, or drag the view. Choose **Latest** to follow new deliveries again.

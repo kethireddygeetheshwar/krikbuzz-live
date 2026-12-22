@@ -1,3 +1,4 @@
+import './scenarios.ts'
 import { it, expect, vi, afterAll, beforeAll } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'

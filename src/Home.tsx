@@ -10,7 +10,7 @@ import {
   Trophy,
   Sparkles,
   Crosshair,
-  AudioLines,
+  GitFork,
 } from 'lucide-react'
 import { notation, rate, symbol, type Ball, type State } from './game'
 import type { Live } from './live'
@@ -256,7 +256,7 @@ const features = [
 const shortcuts = [
   ['live', Box, '3D match replay', 'Watch recent deliveries'],
   ['chat', MessagesSquare, 'Fan zone', 'Join the conversation'],
-  ['commentary', AudioLines, 'Ball by ball', 'Read the latest commentary'],
+  ['whatif', GitFork, 'What If?', 'Compare 500 simulated finishes'],
 ] as const
 export function Home({ live }: { live: Live }) {
   return (
